@@ -21,8 +21,6 @@ function calculateCompoundInterest({
     const simPeriods = years * 12; 
     let reportIntervalMonths = 12;
     if (simPeriods <= 24) reportIntervalMonths = 1;
-    else if (simPeriods <= 60) reportIntervalMonths = 3;
-    else if (simPeriods <= 120) reportIntervalMonths = 6;
     
     for (let month = 1; month <= simPeriods; month++) {
         let interestThisMonth = 0;
@@ -99,8 +97,6 @@ function calculateSimpleInterest(principal, annualRate, years, depositAmount = 0
     
     let reportIntervalMonths = 12;
     if (simPeriods <= 24) reportIntervalMonths = 1;
-    else if (simPeriods <= 60) reportIntervalMonths = 3;
-    else if (simPeriods <= 120) reportIntervalMonths = 6;
     
     // valor inicial para zero anos/meses
     if (simPeriods === 0) {
@@ -262,12 +258,12 @@ function renderCharts(schedule, breakdown) {
     const style = getComputedStyle(document.body);
     const colorSecondary = style.getPropertyValue('--text-secondary').trim() || '#94a3b8';
 
+    const lastItem = schedule[schedule.length - 1];
+    const useMonths = lastItem && lastItem.month !== undefined && lastItem.month <= 24;
+
     const labels = schedule.map(item => {
         if (item.month === 0 || item.year === 0) return "Início";
-        if (item.month !== undefined) {
-            if (item.month % 12 === 0) {
-                return `Ano ${item.month / 12}`;
-            }
+        if (useMonths) {
             return `Mês ${item.month}`;
         }
         return `Ano ${Math.round(item.year)}`;
@@ -352,7 +348,7 @@ function renderCharts(schedule, breakdown) {
         data: {
             labels: [
                 `Investimento: ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(breakdown.principal)}`, 
-                `Juros: ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(breakdown.interest)}`, 
+                `Juros Líquidos: ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(breakdown.interest)}`, 
                 `Impostos: ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(breakdown.tax)}`
             ],
             datasets: [{
@@ -689,6 +685,49 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // --- Controle de exibição da Frequência da Taxa conforme indexador escolhido ---
+    const updateRateTypeVisibility = (prefix) => {
+        const rateTypeSelect = document.getElementById(`${prefix}-rate-type`);
+        if (!rateTypeSelect) return;
+        
+        const rateType = rateTypeSelect.value;
+        const freqGroup = document.getElementById(`${prefix}-rate-freq`).closest('.form-group');
+        const rateInput = document.getElementById(`${prefix}-rate`);
+        const rateGroup = rateInput.closest('.form-group');
+        const rateLabel = document.getElementById(`${prefix}-rate-label`);
+        const formId = prefix === 'ci' ? 'compound-interest-form' : 'simple-interest-form';
+        const form = document.getElementById(formId);
+
+        if (rateType === 'fixed') {
+            if (freqGroup) freqGroup.style.display = 'flex';
+            if (rateGroup) rateGroup.classList.remove('full-width');
+            if (rateLabel) rateLabel.textContent = 'Valor (%)';
+        } else {
+            if (freqGroup) freqGroup.style.display = 'none';
+            if (rateGroup) rateGroup.classList.add('full-width');
+            
+            if (rateLabel) {
+                if (rateType === 'cdi') {
+                    rateLabel.textContent = '% do CDI';
+                } else if (rateType === 'selic') {
+                    rateLabel.textContent = prefix === 'ci' ? 'Taxa Fixa (% a.a.)' : '% da SELIC';
+                } else if (rateType === 'ipca') {
+                    rateLabel.textContent = 'Taxa Fixa (% a.a.)';
+                }
+            }
+        }
+        if (form && form.checkValidity()) handleCalculation(formId);
+    };
+
+    ['ci', 'si'].forEach(prefix => {
+        const select = document.getElementById(`${prefix}-rate-type`);
+        if (select) {
+            select.addEventListener('change', () => updateRateTypeVisibility(prefix));
+            // Trigger initially to align with values on load
+            updateRateTypeVisibility(prefix);
+        }
+    });
+
     // --- Calcula tudo ---
     function handleCalculation(formId) {
         if (formId === 'compound-interest-form') {
@@ -707,7 +746,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 userRate = ((1 + marketRates.ipca / 100) * (1 + userRate / 100) - 1) * 100;
             }
 
-            const rateFreq = parseInt(document.getElementById('ci-rate-freq').value);
+            let rateFreq = parseInt(document.getElementById('ci-rate-freq').value);
+            if (rateType !== 'fixed') {
+                rateFreq = 1;
+            }
             const rate = userRate * rateFreq; // Converter para taxa nominal anual
             const userYears = parseFloat(document.getElementById('ci-years').value);
             const timeFreq = parseInt(document.getElementById('ci-time-freq').value);
@@ -761,7 +803,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             renderCharts(result.schedule, {
                 principal: result.totalPrincipal,
-                interest: result.totalInterest,
+                interest: result.totalInterest - result.totalTax,
                 tax: result.totalTax
             });
 
@@ -783,7 +825,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 userRate = ((1 + marketRates.ipca / 100) * (1 + userRate / 100) - 1) * 100;
             }
 
-            const rateFreq = parseInt(document.getElementById('si-rate-freq').value);
+            let rateFreq = parseInt(document.getElementById('si-rate-freq').value);
+            if (rateType !== 'fixed') {
+                rateFreq = 1;
+            }
             const rate = userRate * rateFreq;
             const userYears = parseFloat(document.getElementById('si-years').value);
             const timeFreq = parseInt(document.getElementById('si-time-freq').value);
@@ -856,7 +901,20 @@ document.addEventListener('DOMContentLoaded', () => {
                     depositAmount: deposit, depositFreq: depositFreq, depositAtEnd: true, 
                     taxRate: taxRateToChart, taxAnnually: false
                 });
-                renderCharts(result.schedule, { principal: result.totalPrincipal, interest: result.totalInterest, tax: result.totalTax });
+                updateSummaryUI({
+                    netBalance: result.totalBalance,
+                    grossBalance: result.totalPrincipal + result.totalInterest,
+                    netInterest: result.totalInterest - result.totalTax,
+                    initialPrincipal: principal,
+                    totalDeposits: result.totalPrincipal - principal,
+                    tax: result.totalTax,
+                    taxRate: taxRateToChart
+                });
+                renderCharts(result.schedule, {
+                    principal: result.totalPrincipal,
+                    interest: result.totalInterest - result.totalTax,
+                    tax: result.totalTax
+                });
                 
                 lastCalculationResult = {
                     title: "Tempo para Meta",
@@ -910,7 +968,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 depositAmount: deposit, depositFreq: depositFreq, depositAtEnd: true, 
                 taxRate: taxRateToChart, taxAnnually: false
             });
-            renderCharts(result.schedule, { principal: result.totalPrincipal, interest: result.totalInterest, tax: result.totalTax });
+            updateSummaryUI({
+                netBalance: result.totalBalance,
+                grossBalance: result.totalPrincipal + result.totalInterest,
+                netInterest: result.totalInterest - result.totalTax,
+                initialPrincipal: principal,
+                totalDeposits: result.totalPrincipal - principal,
+                tax: result.totalTax,
+                taxRate: taxRateToChart
+            });
+            renderCharts(result.schedule, {
+                principal: result.totalPrincipal,
+                interest: result.totalInterest - result.totalTax,
+                tax: result.totalTax
+            });
             
             lastCalculationResult = {
                 title: "Taxa para Meta",
@@ -919,6 +990,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         
         populatePrintParameters(formId);
+        if (lastCalculationResult && lastCalculationResult.schedule) {
+            populatePrintTable(lastCalculationResult.schedule);
+        }
     }
 
     function populatePrintParameters(formId) {
@@ -957,6 +1031,42 @@ document.addEventListener('DOMContentLoaded', () => {
         dateEl.textContent = `Gerado em: ${now.toLocaleDateString('pt-BR')} às ${now.toLocaleTimeString('pt-BR')}`;
     }
 
+    function populatePrintTable(schedule) {
+        const tbody = document.getElementById('print-table-body');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        
+        const lastItem = schedule[schedule.length - 1];
+        const useMonths = lastItem && lastItem.month !== undefined && lastItem.month <= 24;
+
+        schedule.forEach(item => {
+            const tr = document.createElement('tr');
+            
+            let periodLabel = '';
+            if (item.month === 0 || item.year === 0) {
+                periodLabel = 'Início';
+            } else if (useMonths) {
+                periodLabel = `Mês ${item.month}`;
+            } else {
+                periodLabel = `Ano ${Math.round(item.year)}`;
+            }
+
+            const principal = formatCurrency(item.totalPrincipal);
+            const interest = formatCurrency(item.cumulativeInterest);
+            const tax = formatCurrency(item.cumulativeTax || 0);
+            const balance = formatCurrency(item.balance);
+
+            tr.innerHTML = `
+                <td>${periodLabel}</td>
+                <td>${principal}</td>
+                <td>${interest}</td>
+                <td>${tax}</td>
+                <td>${balance}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
     function updateSummaryUI(data) {
         document.getElementById('result-net-balance').textContent = formatCurrency(data.netBalance);
         document.getElementById('result-gross-balance').textContent = formatCurrency(data.grossBalance);
@@ -976,12 +1086,34 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     document.getElementById('btn-export-pdf').addEventListener('click', () => {
-        if (typeof growthChartInstance === 'undefined' || !breakdownChartInstance) {
-            window.print();
-            return;
+        if (growthChartInstance) {
+            growthChartInstance.options.plugins.tooltip.enabled = false;
+            growthChartInstance.setActiveElements([]);
+            if (growthChartInstance.tooltip) {
+                growthChartInstance.tooltip.setActiveElements([], { x: 0, y: 0 });
+            }
+            growthChartInstance.update('none');
         }
-
-        window.print();
+        if (breakdownChartInstance) {
+            breakdownChartInstance.options.plugins.tooltip.enabled = false;
+            breakdownChartInstance.setActiveElements([]);
+            if (breakdownChartInstance.tooltip) {
+                breakdownChartInstance.tooltip.setActiveElements([], { x: 0, y: 0 });
+            }
+            breakdownChartInstance.update('none');
+        }
+        setTimeout(() => {
+            window.print();
+            
+            if (growthChartInstance) {
+                growthChartInstance.options.plugins.tooltip.enabled = true;
+                growthChartInstance.update('none');
+            }
+            if (breakdownChartInstance) {
+                breakdownChartInstance.options.plugins.tooltip.enabled = true;
+                breakdownChartInstance.update('none');
+            }
+        }, 150);
     });
 
     // --- CSV Export Functionality ---

@@ -1,529 +1,732 @@
 <html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora de Juros Compostos</title>
-    <meta name="description" content="Calculadora de juros compostos, juros simples e meta de tempo e de taxa altamente personalizável">
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="css/style.css?v=13">
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Calculadora de Juros Compostos</title>
+        <meta
+            name="description"
+            content="Calculadora de juros compostos, juros simples e meta de tempo e de taxa altamente personalizável"
+        />
+        <!-- Google Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=bar_chart,bar_chart_4_bars,calendar_month,percent_discount"
+        />
+        <!-- Custom CSS -->
+        <link rel="stylesheet" href="css/style.css?v=18" />
+        <!-- Chart.js -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <!-- PWA -->
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0f172a">
-    <link rel="apple-touch-icon" href="assets/icons/icon-192x192.png">
-</head>
-<body>
-    <div class="app-container">
-        <header class="app-header">
-            <div class="logo">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="1" x2="12" y2="23"></line>
-                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                </svg>
-                <h1>Juros Compostos</h1>
+        <!-- PWA -->
+        <link rel="manifest" href="manifest.json" />
+        <meta name="theme-color" content="#0f172a" />
+        <link rel="apple-touch-icon" href="assets/icons/icon-196x196.png" />
+        <link rel="icon" type="image/png" href="assets/icons/icon-196x196.png" />
+    </head>
+    <body>
+        <div class="app-container">
+            <header class="app-header">
+                <div class="logo">
+                    <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    <h1>Juros Compostos</h1>
+                </div>
+                <button
+                    type="button"
+                    id="btn-about"
+                    class="btn-about"
+                    aria-label="Sobre este aplicativo"
+                >
+                    <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                </button>
+            </header>
+
+            <div class="market-rates-banner" id="market-rates-banner">
+                <span class="pulse-dot"></span> Buscando taxas de mercado...
             </div>
-            <button type="button" id="btn-about" class="btn-about" aria-label="Sobre este aplicativo">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                </svg>
-            </button>
-        </header>
-        
-        <div class="market-rates-banner" id="market-rates-banner">
-            <span class="pulse-dot"></span> Buscando taxas de mercado...
+
+            <main class="app-content">
+                <!-- Left Column: Inputs -->
+                <section class="input-section glass-panel">
+                    <div class="calculator-title-container">
+                        <h2 id="current-calculator-title" class="calculator-title">
+                            Juros Compostos
+                        </h2>
+                        <button
+                            type="button"
+                            id="btn-info-calculator"
+                            class="btn-info"
+                            aria-label="Informações sobre esta calculadora"
+                        >
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="calculator-info-card" class="info-card hidden">
+                        <p id="calculator-info-text"></p>
+                    </div>
+
+                    <!-- Compound Interest Form -->
+                    <form id="compound-interest-form" class="calculator-form active">
+                        <div class="form-group">
+                            <label for="ci-principal">Capital Inicial (R$)</label>
+                            <input
+                                type="text"
+                                inputmode="numeric"
+                                id="ci-principal"
+                                value="10000"
+                                required
+                            />
+                        </div>
+                        <div class="form-group">
+                            <label for="ci-rate-type">Tipo de Taxa</label>
+                            <select id="ci-rate-type">
+                                <option value="fixed" selected>Prefixada</option>
+                                <option value="cdi">% do CDI</option>
+                                <option value="selic">SELIC + Fixa</option>
+                                <option value="ipca">IPCA + Fixa</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label id="ci-rate-label" for="ci-rate">Valor (%)</label>
+                                <input
+                                    type="number"
+                                    id="ci-rate"
+                                    value="10"
+                                    min="0"
+                                    step="0.1"
+                                    required
+                                />
+                            </div>
+                            <div class="form-group">
+                                <label for="ci-rate-freq">Frequência</label>
+                                <select id="ci-rate-freq">
+                                    <option value="1" selected>Anual</option>
+                                    <option value="2">Semestral</option>
+                                    <option value="4">Trimestral</option>
+                                    <option value="6">Bimestral</option>
+                                    <option value="12">Mensal</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="ci-years">Tempo</label>
+                                <input
+                                    type="number"
+                                    id="ci-years"
+                                    value="10"
+                                    min="0.1"
+                                    step="0.1"
+                                    required
+                                />
+                            </div>
+                            <div class="form-group">
+                                <label for="ci-time-freq">Unidade</label>
+                                <select id="ci-time-freq">
+                                    <option value="1" selected>Anos</option>
+                                    <option value="2">Semestres</option>
+                                    <option value="12">Meses</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="ci-compound-freq">Capitalização</label>
+                            <select id="ci-compound-freq">
+                                <option value="1">Anual</option>
+                                <option value="2">Semestral</option>
+                                <option value="4">Trimestral</option>
+                                <option value="12" selected>Mensal</option>
+                                <option value="365">Diária</option>
+                            </select>
+                        </div>
+                        <div class="divider">Aportes Periódicos</div>
+                        <div class="form-group checkbox-group" style="margin-bottom: 1rem">
+                            <input type="checkbox" id="ci-has-deposit" />
+                            <label for="ci-has-deposit">Incluir aportes periódicos</label>
+                        </div>
+                        <div id="ci-deposit-section">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="ci-deposit">Valor do Aporte (R$)</label>
+                                    <input
+                                        type="text"
+                                        inputmode="numeric"
+                                        id="ci-deposit"
+                                        value="500"
+                                    />
+                                </div>
+                                <div class="form-group">
+                                    <label for="ci-deposit-freq">Frequência</label>
+                                    <select id="ci-deposit-freq">
+                                        <option value="1">Anual</option>
+                                        <option value="2">Semestral</option>
+                                        <option value="4">Trimestral</option>
+                                        <option value="6">Bimestral</option>
+                                        <option value="12" selected>Mensal</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group checkbox-group">
+                                <input type="checkbox" id="ci-deposit-timing" checked />
+                                <label for="ci-deposit-timing">Aportes no final do período</label>
+                            </div>
+                        </div>
+
+                        <div class="divider">Impostos</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="ci-tax-preset">Tributação</label>
+                                <select id="ci-tax-preset">
+                                    <option value="manual">Manual</option>
+                                    <option value="br-regressiva">Tabela Regressiva (BR)</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="ci-tax-rate-group">
+                                <label for="ci-tax-rate">Alíquota (%)</label>
+                                <input
+                                    type="number"
+                                    id="ci-tax-rate"
+                                    value="0"
+                                    min="0"
+                                    max="100"
+                                    step="0.1"
+                                />
+                            </div>
+                        </div>
+                        <div class="form-group checkbox-group" id="ci-tax-annual-group">
+                            <input type="checkbox" id="ci-tax-annual" />
+                            <label for="ci-tax-annual"
+                                >Descontar impostos anualmente (vs. no final)</label
+                            >
+                        </div>
+
+                        <!--<button type="submit" class="btn-primary">Calcular</button>-->
+                    </form>
+
+                    <!-- Juros simples -->
+                    <form id="simple-interest-form" class="calculator-form hidden">
+                        <div class="form-group">
+                            <label for="si-principal">Capital (R$)</label>
+                            <input
+                                type="text"
+                                inputmode="numeric"
+                                id="si-principal"
+                                value="10000"
+                                required
+                            />
+                        </div>
+                        <div class="form-group">
+                            <label for="si-rate-type">Tipo de Taxa</label>
+                            <select id="si-rate-type">
+                                <option value="fixed" selected>Prefixada</option>
+                                <option value="cdi">% do CDI</option>
+                                <option value="selic">% da SELIC</option>
+                                <option value="ipca">IPCA + Fixa</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label id="si-rate-label" for="si-rate">Valor (%)</label>
+                                <input
+                                    type="number"
+                                    id="si-rate"
+                                    value="10"
+                                    min="0"
+                                    step="0.1"
+                                    required
+                                />
+                            </div>
+                            <div class="form-group">
+                                <label for="si-rate-freq">Frequência</label>
+                                <select id="si-rate-freq">
+                                    <option value="1" selected>Anual</option>
+                                    <option value="2">Semestral</option>
+                                    <option value="4">Trimestral</option>
+                                    <option value="6">Bimestral</option>
+                                    <option value="12">Mensal</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="si-years">Tempo</label>
+                                <input
+                                    type="number"
+                                    id="si-years"
+                                    value="5"
+                                    min="0.1"
+                                    step="0.1"
+                                    required
+                                />
+                            </div>
+                            <div class="form-group">
+                                <label for="si-time-freq">Unidade</label>
+                                <select id="si-time-freq">
+                                    <option value="1" selected>Anos</option>
+                                    <option value="2">Semestres</option>
+                                    <option value="12">Meses</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="divider">Aportes Periódicos</div>
+                        <div class="form-group checkbox-group" style="margin-bottom: 1rem">
+                            <input type="checkbox" id="si-has-deposit" />
+                            <label for="si-has-deposit">Incluir aportes periódicos</label>
+                        </div>
+                        <div id="si-deposit-section">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="si-deposit">Valor do Aporte (R$)</label>
+                                    <input
+                                        type="text"
+                                        inputmode="numeric"
+                                        id="si-deposit"
+                                        value="500"
+                                    />
+                                </div>
+                                <div class="form-group">
+                                    <label for="si-deposit-freq">Frequência</label>
+                                    <select id="si-deposit-freq">
+                                        <option value="1">Anual</option>
+                                        <option value="2">Semestral</option>
+                                        <option value="4">Trimestral</option>
+                                        <option value="6">Bimestral</option>
+                                        <option value="12" selected>Mensal</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!--<button type="submit" class="btn-primary">Calcular</button>-->
+                    </form>
+
+                    <!-- Meta de tempo -->
+                    <form id="time-to-goal-form" class="calculator-form hidden">
+                        <div class="form-group">
+                            <label for="tg-target">Valor da Meta (R$)</label>
+                            <input
+                                type="text"
+                                inputmode="numeric"
+                                id="tg-target"
+                                value="1000000"
+                                required
+                            />
+                        </div>
+                        <div class="form-group">
+                            <label for="tg-principal">Capital Inicial (R$)</label>
+                            <input
+                                type="text"
+                                inputmode="numeric"
+                                id="tg-principal"
+                                value="10000"
+                                required
+                            />
+                        </div>
+                        <div class="form-group checkbox-group" style="margin-bottom: 1rem">
+                            <input type="checkbox" id="tg-has-deposit" checked />
+                            <label for="tg-has-deposit">Incluir aportes periódicos</label>
+                        </div>
+                        <div id="tg-deposit-section">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="tg-deposit">Valor do Aporte (R$)</label>
+                                    <input
+                                        type="text"
+                                        inputmode="numeric"
+                                        id="tg-deposit"
+                                        value="500"
+                                    />
+                                </div>
+                                <div class="form-group">
+                                    <label for="tg-deposit-freq">Freq. do Aporte</label>
+                                    <select id="tg-deposit-freq">
+                                        <option value="1">Anual</option>
+                                        <option value="2">Semestral</option>
+                                        <option value="4">Trimestral</option>
+                                        <option value="6">Bimestral</option>
+                                        <option value="12" selected>Mensal</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="tg-rate">Taxa de Juros (%)</label>
+                                <input
+                                    type="number"
+                                    id="tg-rate"
+                                    value="7"
+                                    min="0"
+                                    step="0.1"
+                                    required
+                                />
+                            </div>
+                            <div class="form-group">
+                                <label for="tg-rate-freq">Freq. da Taxa</label>
+                                <select id="tg-rate-freq">
+                                    <option value="1" selected>Anual</option>
+                                    <option value="2">Semestral</option>
+                                    <option value="4">Trimestral</option>
+                                    <option value="6">Bimestral</option>
+                                    <option value="12">Mensal</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="divider">Impostos</div>
+                        <div class="form-group checkbox-group" style="margin-bottom: 1rem">
+                            <input type="checkbox" id="tg-has-tax" />
+                            <label for="tg-has-tax"
+                                >Atingir meta líquida (descontando impostos)</label
+                            >
+                        </div>
+                        <div id="tg-tax-section" style="display: none">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="tg-tax-preset">Tributação</label>
+                                    <select id="tg-tax-preset">
+                                        <option value="manual">Manual</option>
+                                        <option value="br-regressiva">
+                                            Tabela Regressiva (BR)
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="form-group" id="tg-tax-rate-group">
+                                    <label for="tg-tax-rate">Alíquota (%)</label>
+                                    <input
+                                        type="number"
+                                        id="tg-tax-rate"
+                                        value="15"
+                                        min="0"
+                                        max="100"
+                                        step="0.1"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!--<button type="submit" class="btn-primary">Calcular</button>-->
+                    </form>
+
+                    <!-- Meta de taxa -->
+                    <form id="rate-to-goal-form" class="calculator-form hidden">
+                        <div class="form-group">
+                            <label for="rg-target">Valor da Meta (R$)</label>
+                            <input
+                                type="text"
+                                inputmode="numeric"
+                                id="rg-target"
+                                value="1000000"
+                                required
+                            />
+                        </div>
+                        <div class="form-group">
+                            <label for="rg-principal">Capital Inicial (R$)</label>
+                            <input
+                                type="text"
+                                inputmode="numeric"
+                                id="rg-principal"
+                                value="10000"
+                                required
+                            />
+                        </div>
+                        <div class="form-group checkbox-group" style="margin-bottom: 1rem">
+                            <input type="checkbox" id="rg-has-deposit" checked />
+                            <label for="rg-has-deposit">Incluir aportes periódicos</label>
+                        </div>
+                        <div id="rg-deposit-section">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="rg-deposit">Valor do Aporte (R$)</label>
+                                    <input
+                                        type="text"
+                                        inputmode="numeric"
+                                        id="rg-deposit"
+                                        value="500"
+                                    />
+                                </div>
+                                <div class="form-group">
+                                    <label for="rg-deposit-freq">Freq. do Aporte</label>
+                                    <select id="rg-deposit-freq">
+                                        <option value="1">Anual</option>
+                                        <option value="2">Semestral</option>
+                                        <option value="4">Trimestral</option>
+                                        <option value="6">Bimestral</option>
+                                        <option value="12" selected>Mensal</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="rg-years">Tempo</label>
+                                <input
+                                    type="number"
+                                    id="rg-years"
+                                    value="20"
+                                    min="0.1"
+                                    step="0.1"
+                                    required
+                                />
+                            </div>
+                            <div class="form-group">
+                                <label for="rg-time-freq">Unidade</label>
+                                <select id="rg-time-freq">
+                                    <option value="1" selected>Anos</option>
+                                    <option value="2">Semestres</option>
+                                    <option value="12">Meses</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="rg-rate-freq">Exibir Taxa</label>
+                            <select id="rg-rate-freq">
+                                <option value="1" selected>Anual</option>
+                                <option value="12">Mensal</option>
+                            </select>
+                        </div>
+
+                        <div class="divider">Impostos</div>
+                        <div class="form-group checkbox-group" style="margin-bottom: 1rem">
+                            <input type="checkbox" id="rg-has-tax" />
+                            <label for="rg-has-tax"
+                                >Atingir meta líquida (descontando impostos)</label
+                            >
+                        </div>
+                        <div id="rg-tax-section" style="display: none">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="rg-tax-preset">Tributação</label>
+                                    <select id="rg-tax-preset">
+                                        <option value="manual">Manual</option>
+                                        <option value="br-regressiva">
+                                            Tabela Regressiva (BR)
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="form-group" id="rg-tax-rate-group">
+                                    <label for="rg-tax-rate">Alíquota (%)</label>
+                                    <input
+                                        type="number"
+                                        id="rg-tax-rate"
+                                        value="15"
+                                        min="0"
+                                        max="100"
+                                        step="0.1"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!--<button type="submit" class="btn-primary">Calcular</button>-->
+                    </form>
+                </section>
+
+                <!-- Resultados -->
+                <section class="results-section">
+                    <div id="print-report-header" class="hidden">
+                        <h2>Relatório de Simulação Financeira</h2>
+                        <p id="print-date" class="subtitle"></p>
+                        <div class="divider">Parâmetros Utilizados</div>
+                        <ul id="print-parameters-list"></ul>
+                        <div class="divider">Resultados</div>
+                    </div>
+
+                    <!-- Sumário -->
+                    <div class="summary-cards">
+                        <div class="card glass-panel highlight">
+                            <h3>Montante Líquido</h3>
+                            <div class="value" id="result-net-balance">R$ 0,00</div>
+                        </div>
+                        <div class="card glass-panel">
+                            <h3>Montante Bruto</h3>
+                            <div class="value" id="result-gross-balance">R$ 0,00</div>
+                        </div>
+                        <div class="card glass-panel">
+                            <h3>Juros Líquidos</h3>
+                            <div class="value" id="result-net-interest">R$ 0,00</div>
+                        </div>
+                        <div class="card glass-panel">
+                            <h3>Capital Inicial</h3>
+                            <div class="value" id="result-initial-principal">R$ 0,00</div>
+                        </div>
+                        <div class="card glass-panel">
+                            <h3>Total de Aportes</h3>
+                            <div class="value" id="result-deposits">R$ 0,00</div>
+                        </div>
+                        <div class="card glass-panel">
+                            <h3>Impostos e Tributos</h3>
+                            <div class="value" id="result-tax">R$ 0,00</div>
+                            <div class="sub-value" id="result-tax-rate">Alíquota: 0%</div>
+                        </div>
+                    </div>
+
+                    <!-- Card de meta -->
+                    <div id="goal-result-panel" class="glass-panel hidden highlight-panel">
+                        <h3 id="goal-result-title">Tempo Necessário</h3>
+                        <div class="value massive" id="goal-result-value">0 Anos</div>
+                    </div>
+
+                    <!-- Gráficos -->
+                    <div class="charts-container glass-panel">
+                        <div class="chart-header">
+                            <h2>Evolução e Distribuição</h2>
+                            <div class="chart-actions" style="display: flex; gap: 0.5rem">
+                                <button
+                                    id="btn-export-csv"
+                                    class="btn-secondary"
+                                    title="Exportar dados para Excel (CSV)"
+                                >
+                                    Exportar CSV
+                                </button>
+                                <button
+                                    id="btn-export-pdf"
+                                    class="btn-secondary"
+                                    title="Exportar Relatório / PDF"
+                                >
+                                    Exportar Relatório
+                                </button>
+                            </div>
+                        </div>
+                        <div class="charts-grid">
+                            <div class="chart-wrapper">
+                                <canvas id="growthChart"></canvas>
+                            </div>
+                            <div class="chart-wrapper pie-wrapper">
+                                <canvas id="breakdownChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tabela de Evolução (Apenas para Impressão) -->
+                    <div id="print-table-container">
+                        <div class="divider">Tabela de Evolução do Investimento</div>
+                        <table class="print-table">
+                            <thead>
+                                <tr>
+                                    <th>Tempo</th>
+                                    <th>Capital Investido</th>
+                                    <th>Juros Acumulados</th>
+                                    <th>Imposto Pago</th>
+                                    <th>Saldo Líquido</th>
+                                </tr>
+                            </thead>
+                            <tbody id="print-table-body">
+                                <!-- Dinâmico -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+            <nav class="tools-nav bottom-nav">
+                <button class="nav-btn active" data-target="compound-interest">
+                    <span class="material-symbols-outlined"> bar_chart </span>
+                    <span> Compostos </span>
+                </button>
+                <button class="nav-btn" data-target="simple-interest">
+                    <span class="material-symbols-outlined"> bar_chart_4_bars </span>
+                    <span> Simples </span>
+                </button>
+                <button class="nav-btn" data-target="time-to-goal">
+                    <span class="material-symbols-outlined"> calendar_month </span>
+                    <span>Tempo meta</span>
+                </button>
+                <button class="nav-btn" data-target="rate-to-goal">
+                    <span class="material-symbols-outlined"> percent_discount </span>
+                    <span>Taxa meta</span>
+                </button>
+            </nav>
         </div>
 
-        <main class="app-content">
-            <!-- Left Column: Inputs -->
-            <section class="input-section glass-panel">
-                <div class="calculator-title-container">
-                    <h2 id="current-calculator-title" class="calculator-title">Juros Compostos</h2>
-                    <button type="button" id="btn-info-calculator" class="btn-info" aria-label="Informações sobre esta calculadora">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                        </svg>
+        <!-- Modal Sobre -->
+        <div id="about-modal" class="modal-overlay">
+            <div class="modal-content glass-panel">
+                <div class="modal-header">
+                    <h2>Sobre a Calculadora</h2>
+                    <button
+                        type="button"
+                        id="modal-close"
+                        class="modal-close-btn"
+                        aria-label="Fechar"
+                    >
+                        &times;
                     </button>
                 </div>
-                <div id="calculator-info-card" class="info-card hidden">
-                    <p id="calculator-info-text"></p>
-                </div>
-                
-                <!-- Compound Interest Form -->
-                <form id="compound-interest-form" class="calculator-form active">
-                    <div class="form-group">
-                        <label for="ci-principal">Capital Inicial (R$)</label>
-                        <input type="text" inputmode="numeric" id="ci-principal" value="10000" required>
+                <div class="modal-body">
+                    <p>
+                        Uma calculadora financeira offline, sem anúncios e de código aberto,
+                        projetada para simulações rápidas e precisas de juros simples, compostos e
+                        planejamento de metas.
+                    </p>
+                    <div class="modal-info-row">
+                        <span>Versão:</span>
+                        <strong>v1.0.0 (PWA)</strong>
                     </div>
-                    <div class="form-group">
-                        <label for="ci-rate-type">Tipo de Taxa</label>
-                        <select id="ci-rate-type">
-                            <option value="fixed" selected>Prefixada</option>
-                            <option value="cdi">% do CDI</option>
-                            <option value="selic">SELIC + Fixa</option>
-                            <option value="ipca">IPCA + Fixa</option>
-                        </select>
+                    <div class="modal-actions">
+                        <button type="button" id="modal-btn-install" class="btn-primary hidden">
+                            Instalar Aplicativo
+                        </button>
+                        <button type="button" id="modal-btn-share" class="btn-primary">
+                            Compartilhar App
+                        </button>
+                        <a
+                            href="https://github.com/SamSteffler/juros-compostos#readme"
+                            target="_blank"
+                            rel="noopener"
+                            class="btn-secondary-link"
+                            >Ver Código e Detalhes</a
+                        >
                     </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label id="ci-rate-label" for="ci-rate">Valor (%)</label>
-                            <input type="number" id="ci-rate" value="10" min="0" step="0.1" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="ci-rate-freq">Frequência</label>
-                            <select id="ci-rate-freq">
-                                <option value="1" selected>Anual</option>
-                                <option value="2">Semestral</option>
-                                <option value="4">Trimestral</option>
-                                <option value="6">Bimestral</option>
-                                <option value="12">Mensal</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="ci-years">Tempo</label>
-                            <input type="number" id="ci-years" value="10" min="0.1" step="0.1" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="ci-time-freq">Unidade</label>
-                            <select id="ci-time-freq">
-                                <option value="1" selected>Anos</option>
-                                <option value="2">Semestres</option>
-                                <option value="12">Meses</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label for="ci-compound-freq">Capitalização</label>
-                        <select id="ci-compound-freq">
-                            <option value="1">Anual</option>
-                            <option value="2">Semestral</option>
-                            <option value="4">Trimestral</option>
-                            <option value="12" selected>Mensal</option>
-                            <option value="365">Diária</option>
-                        </select>
-                    </div>
-                                   <div class="divider">Aportes Periódicos</div>
-                    <div class="form-group checkbox-group" style="margin-bottom: 1rem;">
-                        <input type="checkbox" id="ci-has-deposit">
-                        <label for="ci-has-deposit">Incluir aportes periódicos</label>
-                    </div>
-                    <div id="ci-deposit-section">
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="ci-deposit">Valor do Aporte (R$)</label>
-                                <input type="text" inputmode="numeric" id="ci-deposit" value="500">
-                            </div>
-                            <div class="form-group">
-                                <label for="ci-deposit-freq">Frequência</label>
-                                <select id="ci-deposit-freq">
-                                    <option value="1">Anual</option>
-                                    <option value="2">Semestral</option>
-                                    <option value="4">Trimestral</option>
-                                    <option value="6">Bimestral</option>
-                                    <option value="12" selected>Mensal</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="form-group checkbox-group">
-                            <input type="checkbox" id="ci-deposit-timing" checked>
-                            <label for="ci-deposit-timing">Aportes no final do período</label>
-                        </div>
-                    </div>
-
-                    <div class="divider">Impostos</div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="ci-tax-preset">Tributação</label>
-                            <select id="ci-tax-preset">
-                                <option value="manual">Manual</option>
-                                <option value="br-regressiva">Tabela Regressiva (BR)</option>
-                            </select>
-                        </div>
-                        <div class="form-group" id="ci-tax-rate-group">
-                            <label for="ci-tax-rate">Alíquota (%)</label>
-                            <input type="number" id="ci-tax-rate" value="0" min="0" max="100" step="0.1">
-                        </div>
-                    </div>
-                    <div class="form-group checkbox-group" id="ci-tax-annual-group">
-                        <input type="checkbox" id="ci-tax-annual">
-                        <label for="ci-tax-annual">Descontar impostos anualmente (vs. no final)</label>
-                    </div>
-
-                    <!--<button type="submit" class="btn-primary">Calcular</button>-->
-                </form>
-
-                <!-- Juros simples -->
-                <form id="simple-interest-form" class="calculator-form hidden">
-                    <div class="form-group">
-                        <label for="si-principal">Capital (R$)</label>
-                        <input type="text" inputmode="numeric" id="si-principal" value="10000" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="si-rate-type">Tipo de Taxa</label>
-                        <select id="si-rate-type">
-                            <option value="fixed" selected>Prefixada</option>
-                            <option value="cdi">% do CDI</option>
-                            <option value="selic">% da SELIC</option>
-                            <option value="ipca">IPCA + Fixa</option>
-                        </select>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label id="si-rate-label" for="si-rate">Valor (%)</label>
-                            <input type="number" id="si-rate" value="10" min="0" step="0.1" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="si-rate-freq">Frequência</label>
-                            <select id="si-rate-freq">
-                                <option value="1" selected>Anual</option>
-                                <option value="2">Semestral</option>
-                                <option value="4">Trimestral</option>
-                                <option value="6">Bimestral</option>
-                                <option value="12">Mensal</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="si-years">Tempo</label>
-                            <input type="number" id="si-years" value="5" min="0.1" step="0.1" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="si-time-freq">Unidade</label>
-                            <select id="si-time-freq">
-                                <option value="1" selected>Anos</option>
-                                <option value="2">Semestres</option>
-                                <option value="12">Meses</option>
-                            </select>
-                        </div>
-                    </div>
-                    
-                    <div class="divider">Aportes Periódicos</div>
-                    <div class="form-group checkbox-group" style="margin-bottom: 1rem;">
-                        <input type="checkbox" id="si-has-deposit">
-                        <label for="si-has-deposit">Incluir aportes periódicos</label>
-                    </div>
-                    <div id="si-deposit-section">
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="si-deposit">Valor do Aporte (R$)</label>
-                                <input type="text" inputmode="numeric" id="si-deposit" value="500">
-                            </div>
-                            <div class="form-group">
-                                <label for="si-deposit-freq">Frequência</label>
-                                <select id="si-deposit-freq">
-                                    <option value="1">Anual</option>
-                                    <option value="2">Semestral</option>
-                                    <option value="4">Trimestral</option>
-                                    <option value="6">Bimestral</option>
-                                    <option value="12" selected>Mensal</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    
-                   <!--<button type="submit" class="btn-primary">Calcular</button>-->
-                </form>
-
-                <!-- Meta de tempo -->
-                <form id="time-to-goal-form" class="calculator-form hidden">
-                    <div class="form-group">
-                        <label for="tg-target">Valor da Meta (R$)</label>
-                        <input type="text" inputmode="numeric" id="tg-target" value="1000000" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="tg-principal">Capital Inicial (R$)</label>
-                        <input type="text" inputmode="numeric" id="tg-principal" value="10000" required>
-                    </div>
-                    <div class="form-group checkbox-group" style="margin-bottom: 1rem;">
-                        <input type="checkbox" id="tg-has-deposit" checked>
-                        <label for="tg-has-deposit">Incluir aportes periódicos</label>
-                    </div>
-                    <div id="tg-deposit-section">
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="tg-deposit">Valor do Aporte (R$)</label>
-                                <input type="text" inputmode="numeric" id="tg-deposit" value="500">
-                            </div>
-                            <div class="form-group">
-                                <label for="tg-deposit-freq">Freq. do Aporte</label>
-                                <select id="tg-deposit-freq">
-                                    <option value="1">Anual</option>
-                                    <option value="2">Semestral</option>
-                                    <option value="4">Trimestral</option>
-                                    <option value="6">Bimestral</option>
-                                    <option value="12" selected>Mensal</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="tg-rate">Taxa de Juros (%)</label>
-                            <input type="number" id="tg-rate" value="7" min="0" step="0.1" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="tg-rate-freq">Freq. da Taxa</label>
-                            <select id="tg-rate-freq">
-                                <option value="1" selected>Anual</option>
-                                <option value="2">Semestral</option>
-                                <option value="4">Trimestral</option>
-                                <option value="6">Bimestral</option>
-                                <option value="12">Mensal</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="divider">Impostos</div>
-                    <div class="form-group checkbox-group" style="margin-bottom: 1rem;">
-                        <input type="checkbox" id="tg-has-tax">
-                        <label for="tg-has-tax">Atingir meta líquida (descontando impostos)</label>
-                    </div>
-                    <div id="tg-tax-section" style="display: none;">
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="tg-tax-preset">Tributação</label>
-                                <select id="tg-tax-preset">
-                                    <option value="manual">Manual</option>
-                                    <option value="br-regressiva">Tabela Regressiva (BR)</option>
-                                </select>
-                            </div>
-                            <div class="form-group" id="tg-tax-rate-group">
-                                <label for="tg-tax-rate">Alíquota (%)</label>
-                                <input type="number" id="tg-tax-rate" value="15" min="0" max="100" step="0.1">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!--<button type="submit" class="btn-primary">Calcular</button>-->
-                </form>
-
-                <!-- Meta de taxa -->
-                <form id="rate-to-goal-form" class="calculator-form hidden">
-                    <div class="form-group">
-                        <label for="rg-target">Valor da Meta (R$)</label>
-                        <input type="text" inputmode="numeric" id="rg-target" value="1000000" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="rg-principal">Capital Inicial (R$)</label>
-                        <input type="text" inputmode="numeric" id="rg-principal" value="10000" required>
-                    </div>
-                    <div class="form-group checkbox-group" style="margin-bottom: 1rem;">
-                        <input type="checkbox" id="rg-has-deposit" checked>
-                        <label for="rg-has-deposit">Incluir aportes periódicos</label>
-                    </div>
-                    <div id="rg-deposit-section">
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="rg-deposit">Valor do Aporte (R$)</label>
-                                <input type="text" inputmode="numeric" id="rg-deposit" value="500">
-                            </div>
-                            <div class="form-group">
-                                <label for="rg-deposit-freq">Freq. do Aporte</label>
-                                <select id="rg-deposit-freq">
-                                    <option value="1">Anual</option>
-                                    <option value="2">Semestral</option>
-                                    <option value="4">Trimestral</option>
-                                    <option value="6">Bimestral</option>
-                                    <option value="12" selected>Mensal</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="rg-years">Tempo</label>
-                            <input type="number" id="rg-years" value="20" min="0.1" step="0.1" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="rg-time-freq">Unidade</label>
-                            <select id="rg-time-freq">
-                                <option value="1" selected>Anos</option>
-                                <option value="2">Semestres</option>
-                                <option value="12">Meses</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label for="rg-rate-freq">Exibir Taxa</label>
-                        <select id="rg-rate-freq">
-                            <option value="1" selected>Anual</option>
-                            <option value="12">Mensal</option>
-                        </select>
-                    </div>
-
-                    <div class="divider">Impostos</div>
-                    <div class="form-group checkbox-group" style="margin-bottom: 1rem;">
-                        <input type="checkbox" id="rg-has-tax">
-                        <label for="rg-has-tax">Atingir meta líquida (descontando impostos)</label>
-                    </div>
-                    <div id="rg-tax-section" style="display: none;">
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="rg-tax-preset">Tributação</label>
-                                <select id="rg-tax-preset">
-                                    <option value="manual">Manual</option>
-                                    <option value="br-regressiva">Tabela Regressiva (BR)</option>
-                                </select>
-                            </div>
-                            <div class="form-group" id="rg-tax-rate-group">
-                                <label for="rg-tax-rate">Alíquota (%)</label>
-                                <input type="number" id="rg-tax-rate" value="15" min="0" max="100" step="0.1">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!--<button type="submit" class="btn-primary">Calcular</button>-->
-                </form>
-
-            </section>
-
-            <!-- Resultados -->
-            <section class="results-section">
-                
-                <div id="print-report-header" class="hidden">
-                    <h2>Relatório de Simulação Financeira</h2>
-                    <p id="print-date" class="subtitle"></p>
-                    <div class="divider">Parâmetros Utilizados</div>
-                    <ul id="print-parameters-list"></ul>
-                    <div class="divider">Resultados</div>
-                </div>
-
-                <!-- Sumário -->
-                <div class="summary-cards">
-                    <div class="card glass-panel highlight">
-                        <h3>Montante Líquido</h3>
-                        <div class="value" id="result-net-balance">R$ 0,00</div>
-                    </div>
-                    <div class="card glass-panel">
-                        <h3>Montante Bruto</h3>
-                        <div class="value" id="result-gross-balance">R$ 0,00</div>
-                    </div>
-                    <div class="card glass-panel">
-                        <h3>Juros Líquidos</h3>
-                        <div class="value" id="result-net-interest">R$ 0,00</div>
-                    </div>
-                    <div class="card glass-panel">
-                        <h3>Capital Inicial</h3>
-                        <div class="value" id="result-initial-principal">R$ 0,00</div>
-                    </div>
-                    <div class="card glass-panel">
-                        <h3>Total de Aportes</h3>
-                        <div class="value" id="result-deposits">R$ 0,00</div>
-                    </div>
-                    <div class="card glass-panel">
-                        <h3>Impostos e Tributos</h3>
-                        <div class="value" id="result-tax">R$ 0,00</div>
-                        <div class="sub-value" id="result-tax-rate">Alíquota: 0%</div>
-                    </div>
-                </div>
-
-                <!-- Card de meta -->
-                <div id="goal-result-panel" class="glass-panel hidden highlight-panel">
-                    <h3 id="goal-result-title">Tempo Necessário</h3>
-                    <div class="value massive" id="goal-result-value">0 Anos</div>
-                </div>
-
-                <!-- Gráficos -->
-                <div class="charts-container glass-panel">
-                    <div class="chart-header">
-                        <h2>Evolução e Distribuição</h2>
-                        <div class="chart-actions" style="display: flex; gap: 0.5rem;">
-                            <button id="btn-export-csv" class="btn-secondary" title="Exportar dados para Excel (CSV)">Exportar CSV</button>
-                            <button id="btn-export-pdf" class="btn-secondary" title="Exportar Relatório / PDF">Exportar Relatório</button>
-                        </div>
-                    </div>
-                    <div class="charts-grid">
-                        <div class="chart-wrapper">
-                            <canvas id="growthChart"></canvas>
-                        </div>
-                        <div class="chart-wrapper pie-wrapper">
-                            <canvas id="breakdownChart"></canvas>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </main>
-
-        <nav class="tools-nav bottom-nav">
-            <button class="nav-btn active" data-target="compound-interest">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M11 6H13V18H11V6Z" fill="currentColor" />
-                    <path d="M7 13H9V18H7V13Z" fill="currentColor" />
-                    <path d="M15 9H17V18H15V9Z" fill="currentColor" />
-                </svg>
-                <span>Compostos</span>
-            </button>
-            <button class="nav-btn" data-target="simple-interest">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M11 6H13V18H11V6Z" fill="currentColor" />
-                    <path d="M7 13H9V18H7V13Z" fill="currentColor" />
-                    <path d="M15 9H17V18H15V9Z" fill="currentColor" />
-                </svg>
-                <span>Simples</span>
-            </button>
-            <button class="nav-btn" data-target="time-to-goal">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                        d="M8 9C7.44772 9 7 9.44771 7 10C7 10.5523 7.44772 11 8 11H16C16.5523 11 17 10.5523 17 10C17 9.44771 16.5523 9 16 9H8Z"
-                        fill="currentColor" />
-                    <path fill-rule="evenodd" clip-rule="evenodd"
-                        d="M6 3C4.34315 3 3 4.34315 3 6V18C3 19.6569 4.34315 21 6 21H18C19.6569 21 21 19.6569 21 18V6C21 4.34315 19.6569 3 18 3H6ZM5 18V7H19V18C19 18.5523 18.5523 19 18 19H6C5.44772 19 5 18.5523 5 18Z"
-                        fill="currentColor" />
-                </svg>        
-                <span>Tempo meta</span>
-            </button>
-            <button class="nav-btn" data-target="rate-to-goal">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                        d="M16.2426 6.34319C16.6331 5.95266 17.2663 5.95266 17.6568 6.34319C18.0474 6.73371 18.0474 7.36688 17.6568 7.7574L7.75734 17.6569C7.36681 18.0474 6.73365 18.0474 6.34313 17.6569C5.9526 17.2664 5.9526 16.6332 6.34313 16.2427L16.2426 6.34319Z"
-                        fill="currentColor" />
-                    <path
-                        d="M9.87866 9.87872C9.09761 10.6598 7.83128 10.6598 7.05023 9.87872C6.26918 9.09767 6.26918 7.83134 7.05023 7.05029C7.83128 6.26924 9.09761 6.26924 9.87866 7.05029C10.6597 7.83134 10.6597 9.09767 9.87866 9.87872Z"
-                        fill="currentColor" />
-                    <path
-                        d="M14.1213 16.9498C14.9023 17.7308 16.1687 17.7308 16.9497 16.9498C17.7308 16.1687 17.7308 14.9024 16.9497 14.1214C16.1687 13.3403 14.9023 13.3403 14.1213 14.1214C13.3403 14.9024 13.3403 16.1687 14.1213 16.9498Z"
-                        fill="currentColor" />
-                </svg>
-                <span>Taxa meta</span>
-            </button>
-        </nav>
-    </div>
-
-    <!-- Modal Sobre -->
-    <div id="about-modal" class="modal-overlay">
-        <div class="modal-content glass-panel">
-            <div class="modal-header">
-                <h2>Sobre a Calculadora</h2>
-                <button type="button" id="modal-close" class="modal-close-btn" aria-label="Fechar">&times;</button>
-            </div>
-            <div class="modal-body">
-                <p>Uma calculadora financeira offline, sem anúncios e de código aberto, projetada para simulações rápidas e precisas de juros simples, compostos e planejamento de metas.</p>
-                <div class="modal-info-row">
-                    <span>Versão:</span>
-                    <strong>v1.0.0 (PWA)</strong>
-                </div>
-                <div class="modal-actions">
-                    <button type="button" id="modal-btn-install" class="btn-primary hidden">Instalar Aplicativo</button>
-                    <button type="button" id="modal-btn-share" class="btn-primary">Compartilhar App</button>
-                    <a href="https://github.com/SamSteffler/juros-compostos#readme" target="_blank" rel="noopener" class="btn-secondary-link">Ver Código e Detalhes</a>
                 </div>
             </div>
         </div>
-    </div>
 
-    <!-- Application Logic -->
-    <script src="js/main.js?v=13"></script>
-</body>
+        <!-- Application Logic -->
+        <script src="js/main.js?v=18"></script>
+    </body>
 </html>

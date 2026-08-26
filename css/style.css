@@ -427,6 +427,10 @@ input[type="number"]:focus, input[type="text"]:focus, select:focus {
     height: 300px; /* Increased height for better legibility on mobile */
 }
 
+#print-table-container {
+    display: none;
+}
+
 /* Responsive Overrides */
 @media (max-width: 480px) {
     /* Mantenha .form-row com 1fr 1fr para ficarem lado a lado (herdando do padrão) */
@@ -700,6 +704,36 @@ input[type="number"]:focus, input[type="text"]:focus, select:focus {
     }
     .divider::before, .divider::after {
         border-bottom-color: #ccc !important;
+    }
+    
+    #print-table-container {
+        display: block !important;
+        margin-top: 1.5rem;
+        page-break-before: auto;
+    }
+    
+    .print-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        margin-top: 0.5rem;
+        font-size: 0.85rem !important;
+        color: black !important;
+    }
+    
+    .print-table th, .print-table td {
+        border: 1px solid #ccc !important;
+        padding: 0.4rem 0.5rem !important;
+        text-align: right !important;
+    }
+    
+    .print-table th {
+        background-color: #f1f5f9 !important;
+        font-weight: 600 !important;
+        text-align: center !important;
+    }
+    
+    .print-table th:first-child, .print-table td:first-child {
+        text-align: center !important;
     }
 }
 
