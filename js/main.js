@@ -400,72 +400,81 @@ const marketRates = {
     fetched: false
 };
 
+function loadCachedMarketRates() {
+    const cachedStr = localStorage.getItem('cachedMarketRates');
+    if (!cachedStr) return false;
+    try {
+        const cachedRates = JSON.parse(cachedStr);
+        if (typeof cachedRates.cdi === 'number') marketRates.cdi = cachedRates.cdi;
+        if (typeof cachedRates.selic === 'number') marketRates.selic = cachedRates.selic;
+        if (typeof cachedRates.ipca === 'number') marketRates.ipca = cachedRates.ipca;
+        marketRates.fetched = true;
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
 async function fetchMarketRates() {
     const banner = document.getElementById('market-rates-banner');
+    const triggerActiveRecalc = () => {
+        const activeForm = document.querySelector('.calculator-form.active');
+        if (activeForm && activeForm.checkValidity()) {
+            activeForm.dispatchEvent(new Event('submit'));
+        }
+    };
+
     try {
-        // CDI (Taxa DI, a.a.)
         const cdiUrl = 'https://api.bcb.gov.br/dados/serie/bcdata.sgs.4389/dados/ultimos/1?formato=json';
-        const cdiRes = await fetch(cdiUrl);
-        if (!cdiRes.ok) throw new Error(`HTTP error! status: ${cdiRes.status}`);
-        const cdiData = await cdiRes.json();
-        if (cdiData && cdiData[0]) marketRates.cdi = parseFloat(cdiData[0].valor);
-
-        // Taxa Selic (a.a.)
         const selicUrl = 'https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json';
-        const selicRes = await fetch(selicUrl);
-        if (!selicRes.ok) throw new Error(`HTTP error! status: ${selicRes.status}`);
-        const selicData = await selicRes.json();
-        if (selicData && selicData[0]) marketRates.selic = parseFloat(selicData[0].valor);
-
-        // IPCA (a.a.)
         const ipcaUrl = 'https://api.bcb.gov.br/dados/serie/bcdata.sgs.13522/dados/ultimos/1?formato=json';
-        const ipcaRes = await fetch(ipcaUrl);
-        if (!ipcaRes.ok) throw new Error(`HTTP error! status: ${ipcaRes.status}`);
-        const ipcaData = await ipcaRes.json();
-        if (ipcaData && ipcaData[0]) marketRates.ipca = parseFloat(ipcaData[0].valor);
+
+        const [cdiRes, selicRes, ipcaRes] = await Promise.allSettled([
+            fetch(cdiUrl).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+            fetch(selicUrl).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+            fetch(ipcaUrl).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+        ]);
+
+        let updatedCount = 0;
+        if (cdiRes.status === 'fulfilled' && cdiRes.value && cdiRes.value[0]) {
+            marketRates.cdi = parseFloat(cdiRes.value[0].valor);
+            updatedCount++;
+        }
+        if (selicRes.status === 'fulfilled' && selicRes.value && selicRes.value[0]) {
+            marketRates.selic = parseFloat(selicRes.value[0].valor);
+            updatedCount++;
+        }
+        if (ipcaRes.status === 'fulfilled' && ipcaRes.value && ipcaRes.value[0]) {
+            marketRates.ipca = parseFloat(ipcaRes.value[0].valor);
+            updatedCount++;
+        }
+
+        if (updatedCount === 0) {
+            throw new Error('Nenhuma taxa pôde ser obtida do BCB');
+        }
 
         marketRates.fetched = true;
-        
-        // Armazena localmente para usar offline
         localStorage.setItem('cachedMarketRates', JSON.stringify(marketRates));
         localStorage.setItem('cachedMarketRatesTime', new Date().getTime());
 
         if (banner) {
             banner.innerHTML = `<span class="pulse-dot success"></span> SELIC: ${marketRates.selic.toFixed(2).replace('.',',')}% | CDI: ${marketRates.cdi.toFixed(2).replace('.',',')}% | IPCA: ${marketRates.ipca.toFixed(2).replace('.',',')}%`;
         }
-        
-        // recalcula tudo com novas taxas caso exista
-        const activeForm = document.querySelector('.calculator-form.active');
-        if (activeForm && activeForm.checkValidity()) {
-            activeForm.dispatchEvent(new Event('submit'));
-        }
+
+        triggerActiveRecalc();
     } catch (error) {
         console.error("Erro ao buscar taxas do BCB:", error);
-        
-        // Busca do LocalStorage
-        const cachedStr = localStorage.getItem('cachedMarketRates');
-        if (cachedStr) {
-            try {
-                const cachedRates = JSON.parse(cachedStr);
-                marketRates.cdi = cachedRates.cdi || marketRates.cdi;
-                marketRates.selic = cachedRates.selic || marketRates.selic;
-                marketRates.ipca = cachedRates.ipca || marketRates.ipca;
-                marketRates.fetched = true;
-                
-                if (banner) {
-                    banner.innerHTML = `<span class="pulse-dot warning" style="background-color: #f59e0b; box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);"></span> Modo Offline (Cache) - SELIC: ${marketRates.selic.toFixed(2).replace('.',',')}% | CDI: ${marketRates.cdi.toFixed(2).replace('.',',')}% | IPCA: ${marketRates.ipca.toFixed(2).replace('.',',')}%`;
-                }
-                
-                const activeForm = document.querySelector('.calculator-form.active');
-                if (activeForm && activeForm.checkValidity()) {
-                    activeForm.dispatchEvent(new Event('submit'));
-                }
-                return;
-            } catch(e) { }
+
+        if (loadCachedMarketRates()) {
+            if (banner) {
+                banner.innerHTML = `<span class="pulse-dot warning" style="background-color: #f59e0b; box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);"></span> Modo Offline (Cache) - SELIC: ${marketRates.selic.toFixed(2).replace('.',',')}% | CDI: ${marketRates.cdi.toFixed(2).replace('.',',')}% | IPCA: ${marketRates.ipca.toFixed(2).replace('.',',')}%`;
+            }
+            triggerActiveRecalc();
+            return;
         }
-        
+
         if (banner) {
-            banner.innerHTML = `<span class="pulse-dot error"></span> Offline. Usando taxas estimadas - SELIC: ${marketRates.selic}% | CDI: ${marketRates.cdi}% | IPCA: ${marketRates.ipca}%`;
+            banner.innerHTML = `<span class="pulse-dot error"></span> Offline. Usando taxas estimadas - SELIC: ${marketRates.selic.toFixed(2).replace('.',',')}% | CDI: ${marketRates.cdi.toFixed(2).replace('.',',')}% | IPCA: ${marketRates.ipca.toFixed(2).replace('.',',')}%`;
         }
     }
 }
@@ -479,6 +488,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .catch(err => console.error('Erro no Service Worker', err));
     }
     
+    loadCachedMarketRates();
     fetchMarketRates();
 
     // --- Config and State for UI Enhancements ---
@@ -533,6 +543,10 @@ document.addEventListener('DOMContentLoaded', () => {
         'rate-to-goal': {
             title: "Taxa para Meta",
             info: "Calcula qual deve ser a taxa de juros necessária (anual ou mensal) para alcançar o seu objetivo financeiro dentro do prazo estipulado, considerando seu capital inicial e aportes periódicos."
+        },
+        'rate-converter': {
+            title: "Conversor de Taxas",
+            info: "Converte taxas entre diferentes frequências (anual, semestral, trimestral, bimestral, mensal e diária) nos regimes composto (equivalente) e simples (proporcional). Também permite descontar Imposto de Renda e comparar investimentos isentos (LCI/LCA) com tributados (CDB/Tesouro) em % do CDI e % da SELIC."
         }
     };
 
@@ -540,7 +554,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const navBtns = document.querySelectorAll('.nav-btn');
     const forms = document.querySelectorAll('.calculator-form');
     const goalPanel = document.getElementById('goal-result-panel');
-    const summaryCards = document.querySelector('.summary-cards');
+    const summaryCards = document.querySelector('.results-section > .summary-cards');
+    const chartsContainer = document.querySelector('.charts-container');
+    const converterResults = document.getElementById('converter-results');
 
     navBtns.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -554,13 +570,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 else f.classList.remove('active');
                 f.classList.remove('hidden');
             });
-            
-            if (targetId.includes('goal')) {
-                summaryCards.classList.add('hidden');
-                goalPanel.classList.remove('hidden');
+
+            if (targetKey === 'rate-converter') {
+                if (summaryCards) summaryCards.classList.add('hidden');
+                if (goalPanel) goalPanel.classList.add('hidden');
+                if (chartsContainer) chartsContainer.classList.add('hidden');
+                if (converterResults) converterResults.classList.remove('hidden');
             } else {
-                summaryCards.classList.remove('hidden');
-                goalPanel.classList.add('hidden');
+                if (converterResults) converterResults.classList.add('hidden');
+                if (chartsContainer) chartsContainer.classList.remove('hidden');
+                if (targetId.includes('goal')) {
+                    if (summaryCards) summaryCards.classList.add('hidden');
+                    if (goalPanel) goalPanel.classList.remove('hidden');
+                } else {
+                    if (summaryCards) summaryCards.classList.remove('hidden');
+                    if (goalPanel) goalPanel.classList.add('hidden');
+                }
             }
 
             // Update Current Title
@@ -603,8 +628,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const siForm = document.getElementById('simple-interest-form');
     const tgForm = document.getElementById('time-to-goal-form');
     const rgForm = document.getElementById('rate-to-goal-form');
+    const rcForm = document.getElementById('rate-converter-form');
 
-    [ciForm, siForm, tgForm, rgForm].forEach(form => {
+    [ciForm, siForm, tgForm, rgForm, rcForm].forEach(form => {
+        if (!form) return;
         form.addEventListener('submit', (e) => {
             e.preventDefault();
             handleCalculation(form.id);
@@ -612,11 +639,13 @@ document.addEventListener('DOMContentLoaded', () => {
         
         const inputs = form.querySelectorAll('input, select');
         inputs.forEach(input => {
-            input.addEventListener('input', () => {
+            const triggerCalc = () => {
                 if (form.checkValidity()) {
                     handleCalculation(form.id);
                 }
-            });
+            };
+            input.addEventListener('input', triggerCalc);
+            input.addEventListener('change', triggerCalc);
         });
     });
 
@@ -716,7 +745,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         }
-        if (form && form.checkValidity()) handleCalculation(formId);
+        if (form && form.classList.contains('active') && form.checkValidity()) {
+            handleCalculation(formId);
+        }
     };
 
     ['ci', 'si'].forEach(prefix => {
@@ -728,8 +759,238 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // --- Controles do Conversor de Taxas ---
+    const rcRateType = document.getElementById('rc-rate-type');
+    const rcSourceFreqGroup = document.getElementById('rc-source-freq-group');
+    const rcRateGroup = document.getElementById('rc-rate-group');
+    const rcRateLabel = document.getElementById('rc-rate-label');
+    const rcHasTax = document.getElementById('rc-has-tax');
+    const rcTaxSection = document.getElementById('rc-tax-section');
+    const rcTaxPreset = document.getElementById('rc-tax-preset');
+    const rcTaxPresetGroup = document.getElementById('rc-tax-preset-group');
+    const rcTaxRateGroup = document.getElementById('rc-tax-rate-group');
+
+    const updateRcRateTypeVisibility = () => {
+        if (!rcRateType) return;
+        const type = rcRateType.value;
+        if (type === 'fixed') {
+            if (rcSourceFreqGroup) rcSourceFreqGroup.style.display = 'flex';
+            if (rcRateGroup) rcRateGroup.classList.remove('full-width');
+            if (rcRateLabel) rcRateLabel.textContent = 'Valor (%)';
+        } else {
+            if (rcSourceFreqGroup) rcSourceFreqGroup.style.display = 'none';
+            if (rcRateGroup) rcRateGroup.classList.add('full-width');
+            if (rcRateLabel) {
+                rcRateLabel.textContent = type === 'cdi' ? '% do CDI' : '% da SELIC';
+            }
+        }
+    };
+
+    const updateRcTaxVisibility = () => {
+        if (rcTaxSection && rcHasTax) {
+            rcTaxSection.style.display = rcHasTax.checked ? 'block' : 'none';
+        }
+        if (rcTaxPreset && rcTaxRateGroup && rcTaxPresetGroup) {
+            if (rcTaxPreset.value === 'manual') {
+                rcTaxRateGroup.style.display = 'flex';
+                rcTaxPresetGroup.classList.remove('full-width');
+            } else {
+                rcTaxRateGroup.style.display = 'none';
+                rcTaxPresetGroup.classList.add('full-width');
+            }
+        }
+    };
+
+    if (rcRateType) {
+        rcRateType.addEventListener('change', () => {
+            updateRcRateTypeVisibility();
+            if (rcForm && rcForm.classList.contains('active') && rcForm.checkValidity()) {
+                handleCalculation(rcForm.id);
+            }
+        });
+        updateRcRateTypeVisibility();
+    }
+
+    if (rcHasTax) {
+        rcHasTax.addEventListener('change', () => {
+            updateRcTaxVisibility();
+            if (rcForm && rcForm.classList.contains('active') && rcForm.checkValidity()) {
+                handleCalculation(rcForm.id);
+            }
+        });
+    }
+
+    if (rcTaxPreset) {
+        rcTaxPreset.addEventListener('change', () => {
+            updateRcTaxVisibility();
+            if (rcForm && rcForm.classList.contains('active') && rcForm.checkValidity()) {
+                handleCalculation(rcForm.id);
+            }
+        });
+    }
+    updateRcTaxVisibility();
+
+    function formatPctBR(value, decimals = 2) {
+        return value.toLocaleString('pt-BR', {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals
+        }) + '%';
+    }
+
+    function calculateAndRenderRateConverter() {
+        const regime = document.getElementById('rc-regime').value; // 'compound' | 'simple'
+        const rateType = document.getElementById('rc-rate-type').value; // 'fixed' | 'cdi' | 'selic'
+        const inputRate = parseFloat(document.getElementById('rc-rate').value) || 0;
+        const srcFreq = rateType === 'fixed' ? parseInt(document.getElementById('rc-source-freq').value, 10) : 1;
+
+        const hasTax = document.getElementById('rc-has-tax').checked;
+        const taxPreset = document.getElementById('rc-tax-preset').value;
+        let taxRatePct = 0;
+        if (hasTax) {
+            taxRatePct = taxPreset === 'manual'
+                ? (parseFloat(document.getElementById('rc-tax-rate').value) || 0)
+                : parseFloat(taxPreset);
+        }
+        const taxDecimal = Math.max(0, Math.min(100, taxRatePct)) / 100;
+
+        // Taxa anual bruta (em decimal)
+        let grossAnnualDec = 0;
+        if (rateType === 'cdi') {
+            grossAnnualDec = (inputRate / 100) * (marketRates.cdi / 100);
+        } else if (rateType === 'selic') {
+            grossAnnualDec = (inputRate / 100) * (marketRates.selic / 100);
+        } else {
+            const rDec = inputRate / 100;
+            if (regime === 'compound') {
+                grossAnnualDec = Math.pow(1 + rDec, srcFreq) - 1;
+            } else {
+                grossAnnualDec = rDec * srcFreq;
+            }
+        }
+
+        // Taxa anual líquida (em decimal)
+        const netAnnualDec = grossAnnualDec * (1 - taxDecimal);
+
+        const convertFromAnnual = (annualDec, targetFreq) => {
+            if (regime === 'compound') {
+                return (Math.pow(1 + annualDec, 1 / targetFreq) - 1) * 100;
+            }
+            return (annualDec / targetFreq) * 100;
+        };
+
+        const grossAnnualPct = grossAnnualDec * 100;
+        const netAnnualPct = netAnnualDec * 100;
+        const netMonthlyPct = convertFromAnnual(netAnnualDec, 12);
+
+        const cdiEquivPct = marketRates.cdi > 0 ? (netAnnualPct / marketRates.cdi) * 100 : 0;
+        const selicEquivPct = marketRates.selic > 0 ? (netAnnualPct / marketRates.selic) * 100 : 0;
+
+        // Atualiza cards de resumo
+        document.getElementById('rc-res-gross-annual').textContent = formatPctBR(grossAnnualPct, 2);
+        document.getElementById('rc-res-net-annual').textContent = formatPctBR(netAnnualPct, 2);
+        document.getElementById('rc-res-net-monthly').textContent = formatPctBR(netMonthlyPct, 3);
+        document.getElementById('rc-res-cdi-equiv').textContent = formatPctBR(cdiEquivPct, 2);
+        document.getElementById('rc-res-selic-equiv').textContent = formatPctBR(selicEquivPct, 2);
+        document.getElementById('rc-res-regime').textContent = regime === 'compound' ? 'Composta' : 'Simples';
+
+        const taxBadge = document.getElementById('rc-res-tax-badge');
+        if (taxBadge) {
+            if (hasTax && taxRatePct > 0) {
+                taxBadge.textContent = `IR aplicado: ${taxRatePct.toFixed(1).replace('.0', '')}%`;
+                taxBadge.classList.remove('hidden');
+            } else {
+                taxBadge.textContent = 'Isento de IR';
+                taxBadge.classList.remove('hidden');
+            }
+        }
+
+        // Tabela por frequência
+        const freqSubtitle = document.getElementById('rc-freq-subtitle');
+        if (freqSubtitle) {
+            freqSubtitle.textContent = regime === 'compound'
+                ? 'Taxas equivalentes (juros compostos)'
+                : 'Taxas proporcionais (juros simples)';
+        }
+
+        const colNetHeader = document.getElementById('rc-col-net-header');
+        if (colNetHeader) {
+            colNetHeader.textContent = hasTax && taxRatePct > 0
+                ? `Taxa Líquida (IR ${taxRatePct.toFixed(1).replace('.0', '')}%)`
+                : 'Taxa Líquida (Isenta)';
+        }
+
+        const frequencies = [
+            { freq: 1, label: 'Anual (a.a.)', decimals: 2 },
+            { freq: 2, label: 'Semestral (a.s.)', decimals: 2 },
+            { freq: 4, label: 'Trimestral (a.t.)', decimals: 2 },
+            { freq: 6, label: 'Bimestral (a.b.)', decimals: 2 },
+            { freq: 12, label: 'Mensal (a.m.)', decimals: 3 },
+            { freq: 252, label: 'Diária útil (252 d.u.)', decimals: 4 },
+            { freq: 365, label: 'Diária corrida (365 dias)', decimals: 4 }
+        ];
+
+        const freqBody = document.getElementById('rc-freq-table-body');
+        if (freqBody) {
+            freqBody.innerHTML = '';
+            frequencies.forEach(item => {
+                const tr = document.createElement('tr');
+                if (item.freq === srcFreq) tr.classList.add('is-source-row');
+
+                const grossVal = convertFromAnnual(grossAnnualDec, item.freq);
+                const netVal = convertFromAnnual(netAnnualDec, item.freq);
+
+                tr.innerHTML = `
+                    <td>${item.label}</td>
+                    <td>${formatPctBR(grossVal, item.decimals)}</td>
+                    <td>${formatPctBR(netVal, item.decimals)}</td>
+                `;
+                freqBody.appendChild(tr);
+            });
+        }
+
+        // Tabela de equivalência (Gross-up para títulos tributados)
+        const explEl = document.getElementById('rc-equiv-explanation');
+        if (explEl) {
+            if (hasTax && taxRatePct > 0) {
+                explEl.textContent = `Sua taxa líquida de ${formatPctBR(netAnnualPct, 2)} a.a. equivale a um investimento isento de IR (LCI/LCA/CRI/CRA) pagando ${formatPctBR(cdiEquivPct, 2)} do CDI ou ${formatPctBR(selicEquivPct, 2)} da SELIC (com CDI em ${formatPctBR(marketRates.cdi, 2)} e SELIC em ${formatPctBR(marketRates.selic, 2)}).`;
+            } else {
+                explEl.textContent = `Considerando isenção de IR, sua taxa líquida de ${formatPctBR(netAnnualPct, 2)} a.a. (${formatPctBR(cdiEquivPct, 2)} do CDI) equivale aos seguintes títulos tributados (CDB/Tesouro) em cada faixa de prazo:`;
+            }
+        }
+
+        const brackets = [
+            { label: 'Até 180 dias (22,5%)', rate: 0.225 },
+            { label: '181 a 360 dias (20,0%)', rate: 0.20 },
+            { label: '361 a 720 dias (17,5%)', rate: 0.175 },
+            { label: 'Acima de 720 dias (15,0%)', rate: 0.15 }
+        ];
+
+        const grossupBody = document.getElementById('rc-grossup-table-body');
+        if (grossupBody) {
+            grossupBody.innerHTML = '';
+            brackets.forEach(b => {
+                const eqGrossAnnualPct = netAnnualPct / (1 - b.rate);
+                const eqCdiPct = marketRates.cdi > 0 ? (eqGrossAnnualPct / marketRates.cdi) * 100 : 0;
+                const eqSelicPct = marketRates.selic > 0 ? (eqGrossAnnualPct / marketRates.selic) * 100 : 0;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${b.label}</td>
+                    <td>${formatPctBR(eqGrossAnnualPct, 2)}</td>
+                    <td>${formatPctBR(eqCdiPct, 2)}</td>
+                    <td>${formatPctBR(eqSelicPct, 2)}</td>
+                `;
+                grossupBody.appendChild(tr);
+            });
+        }
+    }
+
     // --- Calcula tudo ---
     function handleCalculation(formId) {
+        if (formId === 'rate-converter-form') {
+            calculateAndRenderRateConverter();
+            return;
+        }
         if (formId === 'compound-interest-form') {
             const principal = parseCurrencyToFloat(document.getElementById('ci-principal').value);
             const rateType = document.getElementById('ci-rate-type').value;
